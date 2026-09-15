@@ -272,10 +272,7 @@ static int diag_l2_proto_14230_decode(uint8_t *data, int len,
 		&& DIAG_KW2K_SI_REID == data[4] && DIAG_KW2K_RC_RCR_RP == data[5]) 
 		&& DIAG_KW2K_SI_REID != (DIAG_KW2K_RC_OK_SHIFT & data[3])
 		&& DIAG_KW2K_SI_TP != (DIAG_KW2K_RC_OK_SHIFT & data[3]) 
-		&& DIAG_KW2K_SI_STODS != (DIAG_KW2K_RC_OK_SHIFT & data[3])
-	//zzz	&& DIAG_KW2K_SI_RDTC != (DIAG_KW2K_RC_OK_SHIFT & data[3]) 
-	//	&& DIAG_KW2K_SI_CDI != (DIAG_KW2K_RC_OK_SHIFT & data[3])
-	) {
+		&& DIAG_KW2K_SI_STODS != (DIAG_KW2K_RC_OK_SHIFT & data[3])) {
 			
 		int i;
 		printf("Inbound message check, len: %d, ", len);
@@ -781,18 +778,15 @@ static int diag_l2_proto_14230_send(struct diag_l2_conn *d_l2_conn, struct diag_
 		diag_os_millisleep(d_l2_conn->diag_l2_p3min);
 
 	if(DIAG_KW2K_SI_TP != buf[3] && DIAG_KW2K_SI_STADS != buf[3] && DIAG_KW2K_SI_REID != buf[3]
-		&& DIAG_KW2K_SI_STODS != buf[3] && DIAG_KW2K_SI_RDTCBS != buf[3] 
-		//zzz && DIAG_KW2K_SI_RDTC != buf[3] && DIAG_KW2K_SI_CDI != buf[3]
-		) {
+		&& DIAG_KW2K_SI_STODS != buf[3] && DIAG_KW2K_SI_RDTCBS != buf[3]) {
 		printf("Outbound message check, len: %d, ", (int) len);
 			for (i=0; i< len; i++)
 				printf("<%x>", buf[i]);
 			printf("\n");
 	}
-//zzz temporary filter what actually going out to ECU!
+// temporary filter what actually going out to ECU!
 	if(DIAG_KW2K_SI_TP == buf[3] || DIAG_KW2K_SI_STADS == buf[3] || DIAG_KW2K_SI_REID == buf[3]
-		|| DIAG_KW2K_SI_STODS == buf[3] || DIAG_KW2K_SI_RDTC == buf[3] || DIAG_KW2K_SI_CDI == buf[3]
-	|| DIAG_KW2K_SI_RDTCBS == buf[3])
+		|| DIAG_KW2K_SI_STODS == buf[3] || DIAG_KW2K_SI_RDTCBS == buf[3])
 		rv = diag_l1_send (d_l2_conn->diag_link->diag_l2_dl0d, 0,
 		buf, len, d_l2_conn->diag_l2_p4min);
 
