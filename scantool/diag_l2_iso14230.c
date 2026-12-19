@@ -265,21 +265,36 @@ void decode_value(struct diag_msg *tmsg, int i) {
 static int diag_l2_proto_14230_decode(uint8_t *data, int len,
 		 int *hdrlen, int *datalen, int *source, int *dest,
 		int first_frame, uint8_t reqId) {
-	int dl;
+	int dl, i;
 	uint8_t respId;
 
 	if (DIAG_KW2K_SI_STADS != (DIAG_KW2K_RC_OK_SHIFT & data[3]) && !(DIAG_KW2K_RC_NR == data[3] 
 		&& DIAG_KW2K_SI_REID == data[4] && DIAG_KW2K_RC_RCR_RP == data[5]) 
 		&& DIAG_KW2K_SI_REID != (DIAG_KW2K_RC_OK_SHIFT & data[3])
 		&& DIAG_KW2K_SI_TP != (DIAG_KW2K_RC_OK_SHIFT & data[3]) 
-		&& DIAG_KW2K_SI_STODS != (DIAG_KW2K_RC_OK_SHIFT & data[3])) {
+		&& DIAG_KW2K_SI_STODS != (DIAG_KW2K_RC_OK_SHIFT & data[3]) 
+		&& DIAG_KW2K_SI_RDTCBS != (DIAG_KW2K_RC_OK_SHIFT & data[3])) {
 			
-		int i;
 		printf("Inbound message check, len: %d, ", len);
 		for (i = 0; i < len ; i++) {
 			printf("<%x>", data[i]&0xff);
 		}
 		printf("\n");
+	}
+	
+	//requesst dtcs by status response:
+	if(DIAG_KW2K_SI_RDTCBS == (DIAG_KW2K_RC_OK_SHIFT & data[3])) {
+		int numDtcs = data[4], numBytesDtc = (len-6)/numDtcs;
+		if(!numDtcs)
+			printf("No DTCs by status!\n");
+		else{
+			printf("%d DTCs by status:\n");
+			for(i=0; i<numDtcs; i++) {
+				for (int j=0; j<numBytesDtc; j++)
+					printf("<%x>", data[5+j+i*numBytesDtc]&0xff);
+				printf("\n");
+			}
+		}
 	}
 
 	dl = data[0] & 0x3f;
